@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwiftDrive — Срочный выкуп авто в Казахстане</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --dark: #111111;
+    --card: #181818;
+    --border: #2a2a2a;
+    --white: #f5f5f0;
+    --muted: #888;
+    --accent: #f0c530;
+    --accent-hover: #ffd84d;
+    --green: #25D366;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'Manrope', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 5%;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(240,197,48,0.12);
+    transition: padding 0.3s;
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    letter-spacing: 2px;
+    color: var(--white);
+  }
+  .logo span { color: var(--accent); }
+  .nav-cta {
+    background: var(--accent);
+    color: var(--black);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.65rem 1.5rem;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .nav-cta:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 120px 5% 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 80% 50%, rgba(240,197,48,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 20% 80%, rgba(240,197,48,0.04) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(240,197,48,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,197,48,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 80%);
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 780px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(240,197,48,0.12);
+    border: 1px solid rgba(240,197,48,0.3);
+    padding: 0.4rem 1rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.6s ease both;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 9vw, 7.5rem);
+    line-height: 0.95;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    animation: fadeSlideUp 0.6s 0.15s ease both;
+  }
+  .hero-title .accent { color: var(--accent); display: block; }
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: #bbb;
+    font-weight: 400;
+    max-width: 520px;
+    margin-bottom: 2.5rem;
+    animation: fadeSlideUp 0.6s 0.3s ease both;
+  }
+  .hero-actions {
+    display: flex; flex-wrap: wrap; gap: 1rem;
+    animation: fadeSlideUp 0.6s 0.45s ease both;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--black);
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 1rem 2.2rem;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(240,197,48,0.3);
+  }
+  .btn-whatsapp {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: transparent;
+    color: var(--green);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.03em;
+    padding: 1rem 2rem;
+    border: 1.5px solid var(--green);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-whatsapp:hover { background: rgba(37,211,102,0.1); transform: translateY(-2px); }
+  .btn-whatsapp svg { width: 20px; height: 20px; fill: var(--green); }
+
+  .hero-stats {
+    display: flex; flex-wrap: wrap; gap: 2.5rem;
+    margin-top: 4rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+    animation: fadeSlideUp 0.6s 0.6s ease both;
+  }
+  .stat-item .num {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: 1px;
+  }
+  .stat-item .label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 0.2rem;
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 100px 5%; }
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .section-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 500px;
+    margin-bottom: 3.5rem;
+  }
+
+  /* ── ADVANTAGES ── */
+  #advantages { background: var(--dark); }
+  .advantages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+    border: 1.5px solid var(--border);
+  }
+  .adv-card {
+    background: var(--card);
+    padding: 2.5rem 2rem;
+    transition: background 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .adv-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .adv-card:hover { background: #1e1e1e; }
+  .adv-card:hover::before { transform: scaleX(1); }
+  .adv-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .adv-title {
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.4rem;
+    color: var(--white);
+  }
+  .adv-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+  /* ── CARS ── */
+  #cars { background: var(--black); }
+  .cars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+  .car-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: border-color 0.25s, transform 0.25s;
+    cursor: default;
+  }
+  .car-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+  }
+  .car-card .car-icon { font-size: 2.2rem; margin-bottom: 0.8rem; }
+  .car-card .car-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--white);
+  }
+
+  /* ── HOW IT WORKS ── */
+  #how { background: var(--dark); }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    position: relative;
+  }
+  .step {
+    position: relative;
+    padding: 2.5rem 2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    transition: border-color 0.25s;
+  }
+  .step:hover { border-color: rgba(240,197,48,0.4); }
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 4.5rem;
+    color: rgba(240,197,48,0.08);
+    line-height: 1;
+    position: absolute;
+    top: 1rem; right: 1.5rem;
+    letter-spacing: 2px;
+    transition: color 0.25s;
+  }
+  .step:hover .step-num { color: rgba(240,197,48,0.18); }
+  .step-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+  .step-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.4rem; }
+  .step-desc { font-size: 0.85rem; color: var(--muted); }
+
+  /* ── INLINE FORM ── */
+  #form-section {
+    background: var(--black);
+    position: relative;
+    overflow: hidden;
+  }
+  #form-section::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(240,197,48,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .form-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  .form-text .big-text {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 1.2rem;
+  }
+  .form-text .big-text span { color: var(--accent); }
+  .form-text p { color: var(--muted); font-size: 1rem; line-height: 1.7; }
+  .inline-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-field {
+    display: flex; flex-direction: column; gap: 0.4rem;
+  }
+  .form-field label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .form-field input {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    padding: 0.9rem 1.2rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-field input:focus { border-color: var(--accent); }
+  .form-field input::placeholder { color: #555; }
+  .btn-submit {
+    background: var(--accent);
+    color: var(--black);
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 1.1rem;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    margin-top: 0.5rem;
+    position: relative;
+  }
+  .btn-submit:hover { background: var(--accent-hover); }
+  .btn-submit:active { transform: scale(0.98); }
+  .success-msg {
+    display: none;
+    background: rgba(37,211,102,0.1);
+    border: 1px solid rgba(37,211,102,0.3);
+    color: var(--green);
+    padding: 1rem 1.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    animation: fadeSlideUp 0.4s ease both;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+    padding: 60px 5% 40px;
+  }
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3rem;
+  }
+  .footer-brand .logo { font-size: 2rem; display: block; margin-bottom: 0.8rem; }
+  .footer-brand p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; max-width: 280px; }
+  .footer-col h4 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.2rem;
+  }
+  .footer-col a, .footer-col p {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    margin-bottom: 0.6rem;
+    transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--white); }
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-bottom p { font-size: 0.8rem; color: #555; }
+
+  /* ── POPUP ── */
+  .overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(6px);
+    align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  .overlay.active { display: flex; }
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    width: 100%;
+    max-width: 460px;
+    padding: 3rem 2.5rem;
+    position: relative;
+    animation: modalIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.9) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-close {
+    position: absolute; top: 1.2rem; right: 1.5rem;
+    background: none; border: none;
+    color: var(--muted); font-size: 1.5rem;
+    cursor: pointer; line-height: 1;
+    transition: color 0.2s, transform 0.2s;
+  }
+  .modal-close:hover { color: var(--white); transform: rotate(90deg); }
+  .modal-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .modal-sub { font-size: 0.9rem; color: var(--muted); margin-bottom: 2rem; }
+  .modal-form { display: flex; flex-direction: column; gap: 1rem; }
+
+  /* ── WHATSAPP FLOAT ── */
+  .wa-float {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    z-index: 150;
+    width: 58px; height: 58px;
+    background: var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.5);
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    animation: waPop 0.5s 1s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes waPop {
+    from { opacity: 0; transform: scale(0); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .wa-float:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 28px rgba(37,211,102,0.65);
+  }
+  .wa-float svg { width: 30px; height: 30px; fill: white; }
+
+  /* ── LOADER ── */
+  .loader {
+    display: none;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(0,0,0,0.3);
+    border-top-color: var(--black);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    margin: 0 auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn-submit.loading .btn-text { display: none; }
+  .btn-submit.loading .loader { display: block; }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 5%; }
+    .nav-cta { display: none; }
+    .form-wrap { grid-template-columns: 1fr; gap: 2.5rem; }
+    .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-stats { gap: 1.5rem; }
+    section { padding: 70px 5%; }
+    .modal { padding: 2.5rem 1.8rem; }
+  }
+  @media (max-width: 480px) {
+    .hero-actions { flex-direction: column; }
+    .btn-primary, .btn-whatsapp { text-align: center; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Swift<span>Drive</span></div>
+  <button class="nav-cta" onclick="openModal()">Продать авто</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Казахстан — работаем 24/7</div>
+    <h1 class="hero-title">
+      Срочный выкуп
+      <span class="accent">за 30 минут</span>
+    </h1>
+    <p class="hero-sub">Выкупаем автомобили в любом состоянии. Деньги сразу.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="openModal()">Продать авто</button>
+      <a href="https://wa.me/77071710464" target="_blank" class="btn-whatsapp">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+        </svg>
+        Написать в WhatsApp
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="num">2 500+</div>
+        <div class="label">авто выкуплено</div>
+      </div>
+      <div class="stat-item">
+        <div class="num">30 мин</div>
+        <div class="label">время оценки</div>
+      </div>
+      <div class="stat-item">
+        <div class="num">98%</div>
+        <div class="label">довольных клиентов</div>
+      </div>
+      <div class="stat-item">
+        <div class="num">24/7</div>
+        <div class="label">работаем без выходных</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ADVANTAGES -->
+<section id="advantages">
+  <div class="section-label reveal">Почему мы</div>
+  <div class="section-title reveal">Наши преимущества</div>
+  <p class="section-sub reveal">Простой и прозрачный процесс — от звонка до денег в руках.</p>
+  <div class="advantages-grid reveal">
+    <div class="adv-card">
+      <span class="adv-icon">⚡</span>
+      <div class="adv-title">Выкуп за 30 минут</div>
+      <div class="adv-desc">Быстрая оценка и немедленное принятие решения без лишних ожиданий</div>
+    </div>
+    <div class="adv-card">
+      <span class="adv-icon">💵</span>
+      <div class="adv-title">Деньги сразу</div>
+      <div class="adv-desc">Наличные или перевод на карту сразу после подписания договора</div>
+    </div>
+    <div class="adv-card">
+      <span class="adv-icon">🔧</span>
+      <div class="adv-title">Любое состояние</div>
+      <div class="adv-desc">Битые, кредитные, после ДТП — принимаем авто в любом виде</div>
+    </div>
+    <div class="adv-card">
+      <span class="adv-icon">🚗</span>
+      <div class="adv-title">Бесплатный выезд</div>
+      <div class="adv-desc">Наш специалист приедет к вам в удобное время и место</div>
+    </div>
+    <div class="adv-card">
+      <span class="adv-icon">🕐</span>
+      <div class="adv-title">Работаем 24/7</div>
+      <div class="adv-desc">Принимаем заявки круглосуточно, включая праздники и выходные</div>
+    </div>
+    <div class="adv-card">
+      <span class="adv-icon">📄</span>
+      <div class="adv-title">Без переоформления</div>
+      <div class="adv-desc">Все документы оформляем сами. Вам ничего не нужно делать</div>
+    </div>
+  </div>
+</section>
+
+<!-- CARS -->
+<section id="cars">
+  <div class="section-label reveal">Что мы берём</div>
+  <div class="section-title reveal">Какие авто выкупаем</div>
+  <p class="section-sub reveal">Принимаем любые автомобили — вне зависимости от ситуации.</p>
+  <div class="cars-grid reveal">
+    <div class="car-card">
+      <div class="car-icon">🔨</div>
+      <div class="car-name">Битые</div>
+    </div>
+    <div class="car-card">
+      <div class="car-icon">🏦</div>
+      <div class="car-name">Кредитные</div>
+    </div>
+    <div class="car-card">
+      <div class="car-icon">💥</div>
+      <div class="car-name">После ДТП</div>
+    </div>
+    <div class="car-card">
+      <div class="car-icon">⏰</div>
+      <div class="car-name">Срочная продажа</div>
+    </div>
+    <div class="car-card">
+      <div class="car-icon">📍</div>
+      <div class="car-name">С пробегом</div>
+    </div>
+    <div class="car-card">
+      <div class="car-icon">⚠️</div>
+      <div class="car-name">Проблемные</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-label reveal">Процесс</div>
+  <div class="section-title reveal">Как мы работаем</div>
+  <p class="section-sub reveal">Четыре простых шага — и деньги у вас.</p>
+  <div class="steps reveal">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-icon">📝</div>
+      <div class="step-title">Оставляете заявку</div>
+      <div class="step-desc">Позвоните нам или заполните форму — это займёт меньше минуты</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-icon">🔍</div>
+      <div class="step-title">Оцениваем авто</div>
+      <div class="step-desc">Специалист изучает фото или выезжает лично для честной оценки</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-icon">📍</div>
+      <div class="step-title">Выезжаем к вам</div>
+      <div class="step-desc">Приедем в любое удобное место и время — бесплатно</div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-icon">💰</div>
+      <div class="step-title">Выплачиваем деньги</div>
+      <div class="step-desc">Наличные или перевод — прямо на месте после подписания</div>
+    </div>
+  </div>
+</section>
+
+<!-- FORM SECTION -->
+<section id="form-section">
+  <div class="form-wrap">
+    <div class="form-text reveal">
+      <div class="section-label">Заявка</div>
+      <div class="big-text">Получите <span>оценку</span> сейчас</div>
+      <p>Оставьте свои контакты — мы перезвоним в течение нескольких минут и назовём реальную цену вашего авто.</p>
+    </div>
+    <div class="reveal">
+      <form class="inline-form" id="inlineForm" onsubmit="submitForm(event, 'inline')">
+        <div class="form-field">
+          <label for="iName">Ваше имя</label>
+          <input id="iName" type="text" placeholder="Алексей" required>
+        </div>
+        <div class="form-field">
+          <label for="iPhone">Телефон</label>
+          <input id="iPhone" type="tel" placeholder="+7 707 000 0000" required>
+        </div>
+        <button type="submit" class="btn-submit" id="inlineBtn">
+          <span class="btn-text">Получить оценку</span>
+          <div class="loader"></div>
+        </button>
+        <div class="success-msg" id="inlineSuccess">✅ Заявка отправлена! Мы перезвоним вам скоро.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo">Swift<span>Drive</span></span>
+      <p>Срочный выкуп автомобилей в Казахстане. Честно, быстро, выгодно.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Контакты</h4>
+      <a href="tel:+77071710464">+7 707 171 0464</a>
+      <a href="https://wa.me/77071710464" target="_blank">WhatsApp</a>
+      <p>Работаем 24/7</p>
+    </div>
+    <div class="footer-col">
+      <h4>Действие</h4>
+      <button class="btn-primary" style="margin-top:0.5rem;width:100%;clip-path:none;" onclick="openModal()">Оставить заявку</button>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 SwiftDrive Kazakhstan. Все права защищены.</p>
+    <p>Казахстан — работаем по всей стране</p>
+  </div>
+</footer>
+
+<!-- POPUP MODAL -->
+<div class="overlay" id="overlay" onclick="closeOnOverlay(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-label">Быстрая заявка</div>
+    <div class="modal-title">Продать авто</div>
+    <p class="modal-sub">Оставьте номер — мы перезвоним за 5 минут.</p>
+    <form class="modal-form" id="popupForm" onsubmit="submitForm(event, 'popup')">
+      <div class="form-field">
+        <label for="pName">Ваше имя</label>
+        <input id="pName" type="text" placeholder="Алексей" required>
+      </div>
+      <div class="form-field">
+        <label for="pPhone">Телефон</label>
+        <input id="pPhone" type="tel" placeholder="+7 707 000 0000" required>
+      </div>
+      <button type="submit" class="btn-submit" id="popupBtn" style="clip-path:none;">
+        <span class="btn-text">Отправить заявку</span>
+        <div class="loader"></div>
+      </button>
+      <div class="success-msg" id="popupSuccess">✅ Заявка отправлена! Мы перезвоним вам скоро.</div>
+    </form>
+  </div>
+</div>
+
+<!-- WHATSAPP FLOAT -->
+<a href="https://wa.me/77071710464" target="_blank" class="wa-float" title="Написать в WhatsApp">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+  </svg>
+</a>
+
+<script>
+  // ── MODAL ──
+  function openModal() {
+    document.getElementById('overlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('overlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  function closeOnOverlay(e) {
+    if (e.target === document.getElementById('overlay')) closeModal();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // ── TELEGRAM ──
+  const BOT_TOKEN = '8747566836:AAFXRK-QuGEIMjXiL5cjRJg1kyI5vxg';
+  const CHAT_ID = '-5109550198';
+
+  async function sendToTelegram(name, phone) {
+    const now = new Date().toLocaleString('ru-KZ', {
+      timeZone: 'Asia/Almaty',
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+    const text =
+      `🚗 *Заявка с сайта срочного выкупа авто*\n\n` +
+      `👤 *Имя:* ${name}\n` +
+      `📞 *Телефон:* ${phone}\n` +
+      `🕐 *Время:* ${now}`;
+
+    const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: CHAT_ID,
+        text: text,
+        parse_mode: 'Markdown'
+      })
+    });
+    if (!res.ok) throw new Error('Telegram error');
+  }
+
+  // ── FORM SUBMIT ──
+  async function submitForm(e, type) {
+    e.preventDefault();
+    const isPopup = type === 'popup';
+    const name = document.getElementById(isPopup ? 'pName' : 'iName').value.trim();
+    const phone = document.getElementById(isPopup ? 'pPhone' : 'iPhone').value.trim();
+    const btn = document.getElementById(isPopup ? 'popupBtn' : 'inlineBtn');
+    const successEl = document.getElementById(isPopup ? 'popupSuccess' : 'inlineSuccess');
+
+    btn.classList.add('loading');
+    btn.disabled = true;
+
+    try {
+      await sendToTelegram(name, phone);
+      successEl.style.display = 'block';
+      document.getElementById(isPopup ? 'popupForm' : 'inlineForm').reset();
+      if (isPopup) {
+        setTimeout(() => closeModal(), 3000);
+      }
+    } catch (err) {
+      alert('Ошибка отправки. Позвоните нам: +7 707 171 0464');
+    } finally {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  }
+
+  // ── SCROLL REVEAL ──
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        entry.target.style.transitionDelay = `${(i % 3) * 0.08}s`;
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
